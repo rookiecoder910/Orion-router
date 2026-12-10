@@ -71,7 +71,10 @@ export const ERROR_RULES = [
   { status: 401, cooldownMs: COOLDOWN.long },
   { status: 402, cooldownMs: COOLDOWN.long },
   { status: 403, cooldownMs: COOLDOWN.long },
-  // ponytail: 404 is a client model/path error; do not lock out provider connection
+  // 404 must fall back: upstreams return it per account (project/entitlement not found)
+  // and per model (retired id). Without this rule a combo stops at its first 404 and
+  // remaining accounts are never tried. The cooldown is per-model, not per-connection.
+  { status: 404, cooldownMs: COOLDOWN.long },
   { status: 429, backoff: true },
 ];
 

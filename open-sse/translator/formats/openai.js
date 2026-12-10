@@ -54,7 +54,9 @@ export function filterToOpenAIFormat(body, opts = {}) {
         return { ...msg, content: "" };
       }
 
-      if (filteredContent.every((b) => b.type === OPENAI_BLOCK.TEXT)) {
+      // Collapse text-only content to a string — unless a block carries cache_control
+      // (preserveCacheControl providers), which only survives in array form.
+      if (filteredContent.every((b) => b.type === OPENAI_BLOCK.TEXT && !b.cache_control)) {
         return { ...msg, content: filteredContent.map((b) => b.text).join("\n") };
       }
       

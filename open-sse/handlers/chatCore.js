@@ -231,7 +231,10 @@ export async function handleChatCore({ body, modelInfo, credentials, log, onCred
   // Request line: one correlated summary (fmt + thinking + counts + account)
   if (log?.line) {
     const clientModel = clientRawRequest?.body?.model || `${provider}/${model}`;
-    const msgN = translatedBody.messages?.length || translatedBody.input?.length || translatedBody.contents?.length || body.messages?.length || body.input?.length || 0;
+    // Count arrays only: a Responses API `input` may be a plain string, whose .length is characters.
+    const count = (v) => (Array.isArray(v) ? v.length : 0);
+    const msgN = count(translatedBody.messages) || count(translatedBody.input) || count(translatedBody.contents) || count(translatedBody.request?.contents)
+      || count(body.messages) || count(body.input) || (typeof body.input === "string" ? 1 : 0);
     const toolN = translatedBody.tools?.length || body.tools?.length || 0;
     const fmtStr = passthrough ? `FMT: ${sourceFormat} (passthrough)` : `FMT: ${sourceFormat}→${targetFormat}`;
     const showThinking = provider !== "grok-cli" || supportsGrokCliReasoningEffort(model);

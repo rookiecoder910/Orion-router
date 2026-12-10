@@ -1,11 +1,20 @@
-import { resolve } from "path";
+import { resolve, join } from "path";
+import { mkdtempSync } from "fs";
+import { tmpdir } from "os";
 import { fileURLToPath } from "url";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 
+// Never let tests touch the real router database. Several tests create provider
+// connections without isolating themselves ("RUN WITH AN ISOLATED DB"), so a plain
+// `vitest run` used to write fixture accounts into the live data dir. Default every run
+// to a throwaway DATA_DIR; an explicit DATA_DIR from the caller still wins.
+const TEST_DATA_DIR = process.env.DATA_DIR || mkdtempSync(join(tmpdir(), "9router-test-"));
+
 export default {
   test: {
     environment: "node",
+    env: { DATA_DIR: TEST_DATA_DIR },
     globals: true,
     include: ["**/*.test.js"],
     // Don't scan into git worktrees nested under .claude/ — they carry their

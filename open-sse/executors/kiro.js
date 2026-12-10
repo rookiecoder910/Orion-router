@@ -320,11 +320,6 @@ export class KiroExecutor extends BaseExecutor {
 
     const amazon = baseUrls.filter((u) => u.includes("amazonaws.com")).map(regionalize);
     const others = baseUrls.filter((u) => !u.includes("amazonaws.com"));
-    if (authMethod === "external_idp") {
-      const cw = amazon.filter((u) => u.includes("://codewhisperer."));
-      const rem = amazon.filter((u) => !u.includes("://codewhisperer."));
-      return [...cw, ...rem, ...others];
-    }
     const q = amazon.filter((u) => u.includes("://q."));
     const remaining = amazon.filter((u) => !u.includes("://q."));
     return q.length > 0

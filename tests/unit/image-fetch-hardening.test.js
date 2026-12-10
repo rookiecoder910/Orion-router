@@ -2,7 +2,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // Mock DNS lookup so we control which host resolves to what IP.
 const lookupMock = vi.fn();
-vi.mock("node:dns/promises", () => ({ lookup: (...a) => lookupMock(...a) }));
+// The code calls lookup(host, { all: true }), which resolves to an array of records.
+vi.mock("node:dns/promises", () => ({
+  lookup: async (...a) => {
+    const r = await lookupMock(...a);
+    return Array.isArray(r) ? r : [{ family: r.address.includes(":") ? 6 : 4, ...r }];
+  },
+}));
 
 import { fetchImageAsBase64 } from "../../open-sse/translator/concerns/image.js";
 
